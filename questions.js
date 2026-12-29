@@ -1,5 +1,18 @@
 window.IT1441_CHAPTERS = [
   {
+    id: 4, title: "Hardware for IoT", slides: "19",
+    questions: [
+      {type:"mcq", slide:19, prompt:"What does RFID technology enable?", options:["Wireless identification and tracking of objects using radio-frequency signals","Wired communication between sensors only","Converting analog signals into digital values","Measuring temperature and humidity directly"], answer:0, explanation:"The slide says RFID enables wireless identification and tracking of objects using radio-frequency signals."},
+      {type:"blank", slide:19, prompt:"RFID is a wireless system comprised of two components: ______ and ______.", answer:["tags and readers","tags readers"], expected:"Tags and readers", explanation:"The two components named on the slide are RFID tags and RFID readers."},
+      {type:"tf", slide:19, prompt:"In IoT applications, RFID tags attached to objects communicate with RFID readers.", answer:true, explanation:"Tags communicate with readers to transmit information."},
+      {type:"mcq", slide:19, prompt:"Which information can RFID tags transmit to RFID readers, according to the slide?", options:["Unique identifiers and sensor readings","Only passwords","Only video and audio files","Only GPS coordinates"], answer:0, explanation:"The slide specifically mentions unique identifiers and sensor readings."},
+      {type:"mcq", slide:19, prompt:"Which of the following is an application of RFID technology?", options:["Asset tracking","Inventory management","Access control and supply-chain logistics","All of the above"], answer:3, explanation:"The listed applications include asset tracking, inventory management, access control, and supply-chain logistics."},
+      {type:"blank", slide:19, prompt:"RFID communicates using ______ frequency signals.", answer:["radio","radio frequency"], expected:"Radio-frequency", explanation:"RFID stands for Radio Frequency Identification and uses radio-frequency signals."},
+      {type:"short", slide:19, prompt:"Name the two main components of an RFID system and state the role of each.", expected:"RFID tag: attached to an object and carries/transmits data; RFID reader: detects/communicates with the tag and reads its information.", explanation:"The slide identifies tags and readers as the two components. Tags attached to objects communicate with readers."},
+      {type:"short", slide:19, prompt:"List three applications of RFID technology shown in the slide.", expected:"Asset tracking, inventory management, access control, and supply-chain logistics (any three).", explanation:"These four applications are explicitly listed on the slide."}
+    ]
+  },
+  {
     id: 5, title: "Data Analytics in IoT", slides: "3, 4, 6, 14, 15, 18, 19, 22, 23",
     questions: [
       {type:"mcq", slide:3, prompt:"Which type of data follows a model or schema and is easily formatted, stored, queried, and processed?", options:["Structured data","Unstructured data","Semi-structured data","Data in motion"], answer:0, explanation:"Structured data follows a model/schema. The relational database model is an example."},
