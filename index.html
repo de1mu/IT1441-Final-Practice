@@ -1,72 +1,156 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>IT1441 Final Practice</title><style>:root{font-family:Inter,system-ui,sans-serif;color:#182238;background:#f4f7fb}*{box-sizing:border-box}body{margin:0}.wrap{max-width:960px;margin:auto;padding:28px 18px}.hero{background:linear-gradient(135deg,#132b50,#286b80);color:white;border-radius:24px;padding:30px}.muted{opacity:.75}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:22px}.card,.panel{background:white;border:1px solid #e3e9f0;border-radius:18px;padding:20px;box-shadow:0 4px 20px #20334d0a}.card button,.btn{border:0;border-radius:12px;padding:11px 16px;background:#1c6279;color:white;font-weight:700;cursor:pointer}.card button{width:100%;margin-top:12px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.pill{background:#eaf3f5;color:#1c6279;padding:5px 10px;border-radius:20px;font-size:12px;font-weight:700}.q{margin:18px 0}.opt{display:block;border:1px solid #dce4ec;border-radius:12px;padding:12px;margin:8px 0;cursor:pointer}.opt input{margin-right:8px}.feedback{margin:12px 0;padding:12px;border-radius:12px;background:#f0f5f8}.hidden{display:none}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}textarea,input[type=text]{width:100%;padding:12px;border:1px solid #cdd8e2;border-radius:10px}h1{margin:0 0 8px}h2{margin-top:0}small{color:#65758a}@media(max-width:600px){.hero{padding:22px}}</style></head><body><main class="wrap"><section class="hero"><span class="pill">IT1441 • Internet of Things</span><h1>Final Exam Practice</h1><p class="muted">Practice chapters 5–10 separately. Questions are based only on the specified slides and use PowerPoint slide order, starting from the first slide in each file.</p></section><section id="home"><h2 style="margin-top:28px">Choose a chapter</h2><div class="grid" id="chapters"></div></section><section id="quiz" class="panel hidden" style="margin-top:24px"><div class="top"><div><span class="pill" id="chapterTag"></span><h2 id="quizTitle"></h2></div><button class="btn" onclick="goHome()">All chapters</button></div><div id="progress"></div><div id="questionArea"></div><div class="row"><button class="btn" id="checkBtn" onclick="checkAnswer()">Check answer</button><button class="btn" id="nextBtn" onclick="nextQuestion()" disabled>Next</button></div><div id="feedback" class="feedback hidden"></div><div id="result" class="feedback hidden"></div></section><p style="margin-top:24px"><small>Use this as practice, not as an official exam. Short-answer responses are self-reviewed; objective questions are auto-scored.</small></p></main><script>
-const chapters=[
-{ id:5,title:'Data Analytics in IoT',slides:'3, 4, 6, 14, 15, 18, 19, 22, 23',questions:[
-{t:'Which type of data follows a model or schema and is easily formatted, stored, queried, and processed?',o:['Structured data','Unstructured data','Semi-structured data','Data in motion'],a:0,e:'Structured data follows a model/schema and is easy to format, store, query, and process.',s:3},
-{t:'Email messages are given as an example of which data category?',o:['Structured','Unstructured','Semi-structured','Data at rest only'],a:2,e:'Email has defined fields while the body and attachments are unstructured.',s:3},
-{t:'Data that is currently travelling across a network is called ________.',kind:'blank',a:'data in motion',e:'Data in motion is data currently travelling across a network.',s:4},
-{t:'Which analytics type answers the question “why has it happened?”',o:['Descriptive','Diagnostic','Predictive','Prescriptive'],a:1,e:'Diagnostic analytics explains why something happened.',s:6},
-{t:'Which analytics type recommends solutions for upcoming problems?',o:['Descriptive','Diagnostic','Predictive','Prescriptive'],a:3,e:'Prescriptive goes beyond prediction and recommends solutions.',s:6},
-{t:'A truck engine thermometer reports temperature values every second. This is an example of ________ analytics.',kind:'blank',a:'descriptive',e:'Descriptive analytics tells what is happening now or what happened in the past.',s:6},
-{t:'True or False: Unstructured data fits into a predefined data model.',kind:'tf',a:false,e:'False. Unstructured data lacks a logical schema and does not fit a predefined model.',s:3},
-{t:'In one or two sentences, distinguish data in motion from data at rest.',kind:'short',a:'Data in motion is travelling across a network; data at rest is stored and not travelling or being acted upon.',e:'Expected: in motion = travelling across a network; at rest = held/stored in a stable state.',s:4},
-]},
-{ id:6,title:'Introduction to Arduino Programming',slides:'2, 3, 14',questions:[
-{t:'Which two mandatory functions make up an Arduino sketch?',o:['start() and stop()','setup() and loop()','read() and write()','main() and end()'],a:1,e:'An Arduino sketch consists of setup() and loop().',s:2},
-{t:'The setup() function is executed ________.',kind:'blank',a:'once',e:'setup() runs once and is used for initialization.',s:2},
-{t:'Which function contains the main code that executes continuously?',o:['setup()','loop()','pinMode()','Serial.begin()'],a:1,e:'loop() contains the main code that runs repeatedly.',s:2},
-{t:'What is the formula used to convert an ADC digital value back to analog voltage?',kind:'formula',a:'Aout = digitalValue × (Vref / (2^n − 1))',e:'Aout = digital value × (Vref/(2^n − 1)). For a 10-bit ADC the denominator is 1023.',s:14},
-{t:'An ADC is 10-bit, Vref = 5 V, and digitalValue = 512. What is the approximate analog voltage?',o:['1.25 V','2.5 V','3.3 V','5 V'],a:1,e:'Aout = 512 × (5/1023) ≈ 2.5 V.',s:14},
-{t:'For a 10-bit ADC, digitalRead/digitalValue ranges from 0 to ________.',kind:'blank',a:'1023',e:'The 10-bit range in this slide is 0–1023.',s:14},
-{t:'True or False: The setup() function is repeatedly executed while the Arduino is running.',kind:'tf',a:false,e:'False. setup() executes once; loop() executes repeatedly.',s:2},
-{t:'What does the variable n represent in the analog voltage formula?',kind:'short',a:'The number of ADC bits (resolution).',e:'n is the ADC resolution in bits; for 10-bit ADC, 2^n − 1 = 1023.',s:14},
-]},
-{ id:7,title:'Introduction to Machine Learning',slides:'9, 11, 12, 19, 20, 26, 27, 28',questions:[
-{t:'According to Tom Mitchell, a well-defined learning task is represented by which tuple?',o:['<D, A, M>','<P, T, E>','<I, O, R>','<X, Y, Z>'],a:1,e:'The task is defined by performance P, task T, and experience E.',s:9},
-{t:'In supervised learning, training data is provided with ________.',kind:'blank',a:'desired outputs (labels)',e:'Supervised learning is given training data plus desired outputs/labels.',s:11},
-{t:'Which learning type uses training data without desired outputs?',o:['Supervised','Unsupervised','Semi-supervised','Reinforcement'],a:1,e:'Unsupervised learning receives training data without desired outputs.',s:11},
-{t:'Which learning type is given training data plus a few desired outputs?',o:['Supervised','Unsupervised','Semi-supervised','Reinforcement'],a:2,e:'Semi-supervised learning uses a few labelled examples with training data.',s:11},
-{t:'Reinforcement learning receives ________ from a sequence of actions.',kind:'blank',a:'rewards',e:'The slide describes reinforcement learning as rewards from a sequence of actions.',s:11},
-{t:'True or False: Machine learning is useful when a model must be customized for different cases.',kind:'tf',a:true,e:'True. Customized models are one of the stated reasons to use ML.',s:4},
-{t:'What are the three elements in the <P, T, E> definition?',kind:'short',a:'Performance measure, task, and experience.',e:'P = performance; T = task; E = experience.',s:9},
-{t:'What is the main difference between supervised and unsupervised learning?',kind:'short',a:'Supervised learning has desired outputs/labels; unsupervised learning does not.',e:'The key distinction is whether desired outputs (labels) are provided.',s:11},
-]},
-{ id:8,title:'IoT and Textual Data: Insights and Applications',slides:'6, 7, 10, 11, 22, 23, 41, 42, 43, 44',questions:[
-{t:'IoT textual data is described as what type of information?',o:['Only numerical sensor values','Unstructured information such as logs, messages, and feedback','Only relational database records','Only images and video'],a:1,e:'The slide defines IoT textual data as unstructured information such as logs, messages, and feedback.',s:6},
-{t:'Which technique helps machines understand human language?',o:['NLP','ADC','PWM','ACL'],a:0,e:'Natural Language Processing (NLP) is needed to understand human language.',s:7},
-{t:'Automatically categorizing text data into predefined classes is called ________.',kind:'blank',a:'IoT text data classification',e:'Text classification automatically categorizes data into predefined classes.',s:10},
-{t:'Which of the following is a source of IoT text data?',o:['Sensor logs','Customer feedback','Social media comments','All of the above'],a:3,e:'The slides list sensor logs, customer feedback, and social media data.',s:6},
-{t:'True or False: Unstructured text is always organized like rows and columns in a table.',kind:'tf',a:false,e:'False. The slide states text has no fixed format and is not organized like tables.',s:7},
-{t:'Name two challenges of analyzing unstructured text.',kind:'short',a:'No fixed format; complexity in analysis; need for advanced techniques such as NLP and ML.',e:'Any two: no fixed format, complexity, NLP required, need for advanced techniques.',s:7},
-{t:'Why are custom classification models useful in IoT?',kind:'short',a:'They are tailored to specific devices, environments, or business needs and can improve accuracy and relevance.',e:'Custom models can be optimized for specific devices, environments, or business requirements.',s:12},
-]},
-{ id:9,title:'Introduction and IoT Security Fundamentals',slides:'5, 6, 7, 8, 10, 12, 13, 14, 17, 18, 19, 22',questions:[
-{t:'Which CIA principle ensures that only authorized users access sensitive IoT data?',o:['Confidentiality','Integrity','Availability','Accountability'],a:0,e:'Confidentiality restricts access to authorized users.',s:6},
-{t:'Which CIA principle protects data against unauthorized modification?',o:['Confidentiality','Integrity','Availability','Authentication'],a:1,e:'Integrity ensures data is not altered by unauthorized parties.',s:6},
-{t:'Keeping information and services accessible when needed refers to ________.',kind:'blank',a:'availability',e:'Availability guarantees access to information when needed by authorized users.',s:6},
-{t:'In AAA, verifying the identity of a user or device is called:',o:['Authorization','Audit','Authentication','Accounting'],a:2,e:'Authentication verifies identity.',s:7},
-{t:'In AAA, controlling what actions a user or device can perform is:',o:['Authentication','Authorization','Audit','Encryption'],a:1,e:'Authorization grants permissions and controls allowed actions.',s:7},
-{t:'True or False: Audit trails record user actions for accountability and review.',kind:'tf',a:true,e:'True. Audit trails/logs record actions and help detect suspicious activity.',s:7},
-{t:'Give the three elements of the CIA triad.',kind:'short',a:'Confidentiality, Integrity, and Availability.',e:'CIA = Confidentiality, Integrity, Availability.',s:6},
-{t:'What is one example of an authentication method mentioned in the slide?',kind:'short',a:'Passwords, secret keys, biometrics, or multifactor authentication.',e:'Any one listed method is acceptable.',s:7},
-]},
-{ id:10,title:'IoT Ethics, Challenges and Legal Issues',slides:'15, 16, 18, 25, 26, 27',questions:[
-{t:'Why do ethics and law matter in IoT?',o:['IoT devices never collect personal information','IoT devices collect sensitive personal data and may create privacy risks','IoT systems do not connect to networks','Only because devices are expensive'],a:1,e:'IoT devices collect sensitive data, creating potential for privacy violations and misuse.',s:4},
-{t:'Which issue arises when it is unclear whether users or companies control IoT-generated data?',o:['Data ownership ambiguity','Data compression','Network latency','Device interoperability'],a:0,e:'The slide identifies unclear data ownership as an ethical concern.',s:7},
-{t:'IoT agreements that are long and complex create challenges for ________ consent.',kind:'blank',a:'informed',e:'Complex agreements may lead to uninformed consent.',s:10},
-{t:'True or False: Users should have control over what information is collected and shared.',kind:'tf',a:true,e:'True. The privacy slide stresses user control and transparent data policies.',s:8},
-{t:'State two ethical concerns in IoT.',kind:'short',a:'Privacy risks, unclear data ownership, or informed consent challenges.',e:'Any two of the three concerns listed on the slide.',s:7},
-{t:'Why can IoT data collection threaten privacy?',kind:'short',a:'Devices may collect detailed personal information continuously, including location, health, and usage patterns.',e:'The slide explains that sensitive data and routine/behavior information can be exposed or inferred.',s:8},
-]}
-];
-let active=null,index=0,score=0,answered=false,selected=null;
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#183652">
+<title>IT1441 | Final Exam Practice</title>
+<style>
+:root{font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#18263a;background:#f3f6fa;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0;min-height:100vh}.shell{max-width:1050px;margin:auto;padding:26px 18px 54px}
+.hero{background:linear-gradient(125deg,#152f4b,#245b6d);color:#fff;padding:32px;border-radius:25px;box-shadow:0 14px 35px #19344d20}
+.eyebrow{font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:800;opacity:.8}
+h1{font-size:clamp(27px,4vw,40px);line-height:1.12;margin:9px 0} .hero p{margin:10px 0 0;max-width:700px;line-height:1.6;color:#e1edf3}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:28px 2px 14px;flex-wrap:wrap}
+.section-head h2{margin:0;font-size:23px}.muted{color:#64748b}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:15px}
+.card,.panel{background:#fff;border:1px solid #e0e7ef;border-radius:19px;padding:21px;box-shadow:0 5px 20px #20354d08}
+.card{display:flex;flex-direction:column;min-height:210px}.card h3{margin:12px 0 7px;font-size:18px}.card p{margin:0 0 9px;color:#64748b;font-size:13px;line-height:1.5}
+.tag{display:inline-flex;align-items:center;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:800;background:#eaf2f5;color:#205b70;width:max-content}
+button{font:inherit;cursor:pointer;border:0}.primary{background:#1d6077;color:#fff;border-radius:12px;padding:11px 17px;font-weight:750}.primary:hover{background:#164a5d}.secondary{background:#edf2f6;color:#21364b;border-radius:12px;padding:10px 14px;font-weight:700}.card .primary{margin-top:auto;width:100%}
+.hidden{display:none!important}.quiz-head{display:flex;justify-content:space-between;gap:15px;align-items:center;flex-wrap:wrap}.quiz-head h2{margin:9px 0 0;font-size:22px}
+.progress-meta{display:flex;justify-content:space-between;gap:12px;color:#64748b;font-size:12px;margin:22px 0 7px}.track{height:7px;border-radius:20px;background:#e6edf3;overflow:hidden}.bar{height:100%;background:#2c8290;width:0;transition:width .2s}
+.question{padding:22px 0 10px}.qline{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.qnum{color:#64748b;font-weight:800;font-size:12px}.slide-ref{font-size:11px;padding:4px 9px;border-radius:30px;background:#f0f4f8;color:#4b6075}
+.question h3{font-size:20px;line-height:1.5;margin:12px 0 17px}
+.opt{display:flex;gap:11px;align-items:flex-start;border:1px solid #dce5ed;border-radius:13px;padding:13px;margin:9px 0;cursor:pointer;line-height:1.45}
+.opt:hover{border-color:#7ba9b6;background:#f8fbfc}.opt input{margin-top:4px;accent-color:#1d6077}
+textarea{width:100%;resize:vertical;border:1px solid #cbd7e1;border-radius:13px;padding:14px;font:inherit;line-height:1.5;min-height:85px}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.feedback{border-radius:14px;padding:15px;margin-top:16px;line-height:1.6}.good{background:#eaf7f0;color:#1c6542}.bad{background:#fff3e9;color:#87501b}.info{background:#edf4f8;color:#304c60}.feedback p{margin:7px 0 0}
+.result{text-align:center;padding:28px 16px}.score{font-size:50px;font-weight:850;color:#1b5d70;margin:8px}.result h2{margin:0}
+.small{font-size:12px;color:#64748b;line-height:1.55}.type-legend{display:flex;gap:7px;flex-wrap:wrap;margin-top:14px}.type-legend span{background:#ffffff1e;color:#eff8fb;border-radius:20px;padding:6px 10px;font-size:11px;font-weight:700}
+footer{margin-top:30px;color:#718096;font-size:12px;text-align:center;line-height:1.6}
+@media(max-width:600px){.hero{padding:24px 20px}.shell{padding:16px 13px 40px}.panel{padding:17px}.question h3{font-size:18px}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="hero">
+  <div class="eyebrow">Internet of Things · IT1441</div>
+  <h1>Final Exam Practice</h1>
+  <p>Practice the specified slides from Chapters 5–10. Each chapter has its own quiz, progress, corrections, and score. Slide references follow the order of pages in the uploaded PowerPoint PDF, starting with page 1—not the printed slide number.</p>
+  <div class="type-legend"><span>Multiple Choice</span><span>Fill in the Blanks</span><span>True / False</span><span>Short Answer</span><span>Formula Practice</span></div>
+</header>
+
+<section id="home">
+  <div class="section-head"><h2>Choose a chapter</h2><span class="small">6 separate chapter quizzes</span></div>
+  <div class="grid" id="chapterGrid"></div>
+</section>
+
+<section id="quiz" class="panel hidden" aria-live="polite">
+  <div class="quiz-head">
+    <div><span id="chapterTag" class="tag"></span><h2 id="chapterTitle"></h2><div class="small" id="chapterSlides"></div></div>
+    <button class="secondary" id="backBtn">All chapters</button>
+  </div>
+  <div class="progress-meta"><span id="progressText"></span><span id="scoreText"></span></div>
+  <div class="track"><div id="progressBar" class="bar"></div></div>
+  <div id="questionArea" class="question"></div>
+  <div id="feedback" class="feedback hidden"></div>
+  <div id="actions" class="actions"></div>
+</section>
+
+<section id="results" class="panel result hidden" aria-live="polite"></section>
+<footer>Practice material is based on the selected lecture slides. Short answers and formulas are self-reviewed against the expected answer shown after submission.</footer>
+</main>
+<script src="./questions.js"></script>
+<script>
+(function(){
+"use strict";
+const chapters=window.IT1441_CHAPTERS||[];
 const $=id=>document.getElementById(id);
-function renderHome(){ $('chapters').innerHTML=chapters.map(c=>`<article class="card"><span class="pill">CHAPTER ${c.id}</span><h2>${c.title}</h2><p><small>PowerPoint slides: ${c.slides}</small></p><p>${c.questions.length} practice questions</p><button onclick="startQuiz(${c.id})">Start chapter ${c.id}</button></article>`).join(''); }
-function goHome(){ $('home').classList.remove('hidden');$('quiz').classList.add('hidden');active=null; }
-function startQuiz(id){active=chapters.find(c=>c.id===id);index=0;score=0;selected=null;answered=false;$('home').classList.add('hidden');$('quiz').classList.remove('hidden');$('result').classList.add('hidden');$('chapterTag').textContent='CHAPTER '+id;$('quizTitle').textContent=active.title;showQuestion();}
-function showQuestion(){const q=active.questions[index];selected=null;answered=false;$('feedback').classList.add('hidden');$('nextBtn').disabled=true;$('checkBtn').disabled=false;$('progress').innerHTML=`<p><small>Question ${index+1} of ${active.questions.length} • Slide ${q.s}</small></p><div style="height:7px;background:#e8edf2;border-radius:9px"><div style="height:7px;width:${(index/active.questions.length)*100}%;background:#28758a;border-radius:9px"></div></div>`;let h=`<div class="q"><h3>${q.t}</h3>`;if(q.o){h+=q.o.map((o,i)=>`<label class="opt"><input type="radio" name="answer" value="${i}" onchange="selected=${i}"> ${String.fromCharCode(65+i)}. ${o}</label>`).join('');}else if(q.kind==='tf'){h+=`<label class="opt"><input type="radio" name="answer" value="true" onchange="selected=true"> True</label><label class="opt"><input type="radio" name="answer" value="false" onchange="selected=false"> False</label>`;}else if(q.kind==='short'||q.kind==='blank'||q.kind==='formula'){h+=`<textarea id="written" rows="${q.kind==='short'?3:2}" placeholder="${q.kind==='formula'?'Write the formula here':'Type your answer here...'}"></textarea><small>${q.kind==='short'?'Self-check after revealing the expected answer.':'Your response will be compared with the expected answer.'}</small>`;}h+='</div>';$('questionArea').innerHTML=h;}
-function norm(x){return String(x??'').toLowerCase().replace(/[×*]/g,'x').replace(/[−–]/g,'-').replace(/\s+/g,' ').trim().replace(/[.。]$/,'');}
-function checkAnswer(){if(answered)return;const q=active.questions[index];let correct=false,msg='';if(q.o){if(selected===null){alert('Choose an answer first.');return;}correct=selected===q.a;msg=correct?'Correct!':'Not quite. Correct answer: '+q.o[q.a]+'.';}else if(q.kind==='tf'){if(selected===null){alert('Choose True or False first.');return;}correct=selected===q.a;msg=correct?'Correct!':'Not quite. Correct answer: '+(q.a?'True':'False')+'.';}else{const val=$('written').value.trim();if(!val){alert('Write an answer first.');return;}if(q.kind==='short'){msg='Self-check: compare your response with the expected answer below.';}else{correct=norm(val)===norm(q.a)||norm(val).includes(norm(q.a));msg=correct?'Correct!':'Expected answer: '+q.a;} }
-if(correct)score++;$('feedback').innerHTML=`<strong>${q.kind==='short'?'Expected answer':(correct?'Correct':'Review')}</strong><p>${msg}</p><p>${q.e}</p>`;$('feedback').classList.remove('hidden');answered=true;$('checkBtn').disabled=true;$('nextBtn').disabled=false;}
-function nextQuestion(){if(!answered)return;if(index<active.questions.length-1){index++;showQuestion();}else{const pct=Math.round(score/active.questions.length*100);$('questionArea').innerHTML='';$('progress').innerHTML='';$('feedback').classList.add('hidden');$('checkBtn').classList.add('hidden');$('nextBtn').classList.add('hidden');$('result').innerHTML=`<h2>Chapter ${active.id} completed</h2><h1>${score} / ${active.questions.length}</h1><p>${pct}% objective score</p><p>Short answers are self-reviewed and are not included in the objective score.</p><button class="btn" onclick="startQuiz(${active.id})">Retake this chapter</button> <button class="btn" onclick="goHome()">Choose another chapter</button>`;$('result').classList.remove('hidden');}}
-renderHome();
-</script></body></html>
+let current=null,questions=[],index=0,objectiveCorrect=0,manualKnown=0,manualTotal=0,answered=false,selection=null;
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function shuffle(a){const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[b[i],b[j]]=[b[j],b[i]];}return b;}
+function renderHome(){
+  $('chapterGrid').innerHTML=chapters.map(c=>'<article class="card"><span class="tag">CHAPTER '+c.id+'</span><h3>'+esc(c.title)+'</h3><p>PowerPoint slides: '+esc(c.slides)+'</p><p>'+c.questions.length+' questions · Multiple formats</p><button class="primary" data-start="'+c.id+'">Start Chapter '+c.id+'</button></article>').join('');
+  $('chapterGrid').querySelectorAll('[data-start]').forEach(b=>b.addEventListener('click',()=>start(Number(b.dataset.start))));
+}
+function showHome(){$('home').classList.remove('hidden');$('quiz').classList.add('hidden');$('results').classList.add('hidden');current=null;}
+function start(id){
+  current=chapters.find(c=>c.id===id);if(!current)return;
+  questions=shuffle(current.questions);index=0;objectiveCorrect=0;manualKnown=0;manualTotal=0;answered=false;selection=null;
+  $('home').classList.add('hidden');$('results').classList.add('hidden');$('quiz').classList.remove('hidden');
+  $('chapterTag').textContent='CHAPTER '+id;$('chapterTitle').textContent=current.title;$('chapterSlides').textContent='Specified PowerPoint slides: '+current.slides;
+  showQuestion();
+}
+function typeName(t){return ({mcq:'Multiple Choice',blank:'Fill in the Blank',tf:'True or False',short:'Short Answer',formula:'Formula Practice'})[t]||t;}
+function showQuestion(){
+  const q=questions[index];answered=false;selection=null;
+  $('feedback').classList.add('hidden');$('feedback').className='feedback hidden';
+  $('progressText').textContent='Question '+(index+1)+' of '+questions.length;
+  $('scoreText').textContent='Objective correct: '+objectiveCorrect;
+  $('progressBar').style.width=(index/questions.length*100)+'%';
+  let body='<div class="qline"><span class="qnum">'+typeName(q.type)+'</span><span class="slide-ref">PowerPoint slide '+q.slide+'</span></div><h3>'+esc(q.prompt)+'</h3>';
+  if(q.type==='mcq'){
+    body+=q.options.map((o,i)=>'<label class="opt"><input type="radio" name="answer" value="'+i+'"><span><b>'+String.fromCharCode(65+i)+'.</b> '+esc(o)+'</span></label>').join('');
+  }else if(q.type==='tf'){
+    body+='<label class="opt"><input type="radio" name="answer" value="true"><span>True</span></label><label class="opt"><input type="radio" name="answer" value="false"><span>False</span></label>';
+  }else{
+    body+='<textarea id="written" rows="'+(q.type==='short'?4:2)+'" placeholder="'+(q.type==='formula'?'Write the formula and its structure…':'Type your answer…')+'"></textarea>';
+    body+='<p class="small">'+(q.type==='short'?'You will compare your response with the expected answer.':'Submit your answer, then check it against the expected answer.')+'</p>';
+  }
+  $('questionArea').innerHTML=body;
+  $('actions').innerHTML='<button class="primary" id="submitBtn">Submit answer</button><button class="secondary" id="quitBtn">Exit quiz</button>';
+  $('submitBtn').addEventListener('click',submit);$('quitBtn').addEventListener('click',showHome);
+}
+function norm(v){return String(v||'').toLowerCase().trim().replace(/×/g,'*').replace(/[−–]/g,'-').replace(/[{}()]/g,'').replace(/\s+/g,'').replace(/\.$/,'');}
+function reveal(title,body,kind){
+  const f=$('feedback');f.className='feedback '+kind;f.innerHTML='<b>'+esc(title)+'</b><p>'+esc(body)+'</p>';
+}
+function submit(){
+  if(answered)return;const q=questions[index];let correct=false;
+  if(q.type==='mcq'){
+    const chosen=document.querySelector('input[name="answer"]:checked');if(!chosen){alert('Please select an answer.');return;}
+    correct=Number(chosen.value)===q.answer;objectiveCorrect++;
+    if(correct){objectiveCorrect++;} else {objectiveCorrect--;}
+    reveal(correct?'Correct!':'Not quite', (correct?'You selected the correct answer. Correct answer: '+q.options[q.answer]+'.':'Correct answer: '+q.options[q.answer]+'.')+' '+q.explanation,correct?'good':'bad');
+  }else if(q.type==='tf'){
+    const chosen=document.querySelector('input[name="answer"]:checked');if(!chosen){alert('Please select True or False.');return;}
+    correct=(chosen.value==='true')===q.answer;objectiveCorrect++;
+    if(correct){objectiveCorrect++;}else{objectiveCorrect--;}
+    reveal(correct?'Correct!':'Not quite','Correct answer: '+(q.answer?'True':'False')+'. '+q.explanation,correct?'good':'bad');
+  }else{
+    const value=$('written').value.trim();if(!value){alert('Please write an answer first.');return;}
+    if(q.type==='blank'){
+      const accepted=Array.isArray(q.answer)?q.answer:[q.answer];
+      const nv=norm(value);correct=accepted.some(a=>nv===norm(a));
+      objectiveCorrect++;
+      if(correct){objectiveCorrect++;}else{objectiveCorrect--;}
+      reveal(correct?'Correct!':'Check the expected answer', 'Expected answer: '+q.expected+'. '+q.explanation,correct?'good':'bad');
+    }else{
+      manualTotal++;
+      reveal(q.type==='formula'?'Formula self-check':'Short-answer self-check', 'Expected answer: '+q.expected+'. '+q.explanation,'info');
+      const actions=$('actions');actions.innerHTML='<span class="small" style="align-self:center">Did your answer include the key points?</span><button class="primary" id="yesBtn">Yes, I got it</button><button class="secondary" id="noBtn">I need to review</button>';
+      $('yesBtn').addEventListener('click',()=>manualMark(true));$('noBtn').addEventListener('click',()=>manualMark(false));
+      answered=true;return;
+    }
+  }
+  answered=true;$('scoreText').textContent='Objective correct: '+objectiveCorrect;
+  $('actions').innerHTML='<button class="primary" id="nextBtn">'+(index===questions.length-1?'View result':'Next question')+'</button><button class="secondary" id="quitBtn">Exit quiz</button>';
+  $('nextBtn').addEventListener('click',next);$('quitBtn').addEventListener('click',showHome);
+}
+function manualMark(ok){if(ok)manualKnown++;next();}
+function next(){
+  if(!answered)return;
+  if(index<questions.length-1){index++;showQuestion();}else{finish();}
+}
+function finish(){
+  $('quiz').classList.add('hidden');$('results').classList.remove('hidden');
+  const objectiveTotal=questions.filter(q=>['mcq','tf','blank'].includes(q.type)).length;
+  const pct=objectiveTotal?Math.round(objectiveCorrect/objectiveTotal*100):0;
+  $('results').innerHTML='<span class="tag">CHAPTER '+current.id+' COMPLETE</span><h2 style="margin-top:12px">Your practice result</h2><div class="score">'+objectiveCorrect+' / '+objectiveTotal+'</div><p><b>'+pct+'%</b> objective score</p><p class="small">Short-answer and formula self-check: '+manualKnown+' of '+manualTotal+' marked “I got it”. These are shown separately because they require manual review.</p><p class="small">This result is for Chapter '+current.id+' only. Each chapter has its own independent score.</p><div class="actions" style="justify-content:center"><button class="primary" id="retryBtn">Retake Chapter '+current.id+'</button><button class="secondary" id="homeBtn">Choose another chapter</button></div>';
+  $('progressBar').style.width='100%';
+  $('retryBtn').addEventListener('click',()=>start(current.id));$('homeBtn').addEventListener('click',showHome);
+}
+$('backBtn').addEventListener('click',showHome);
+if(!chapters.length){$('chapterGrid').innerHTML='<p>Question data could not be loaded. Please refresh the page.</p>';}else renderHome();
+})();
+</script>
+</body></html>
