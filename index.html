@@ -108,21 +108,20 @@ function submit(){
   if(answered)return;const q=questions[index];let correct=false;
   if(q.type==='mcq'){
     const chosen=document.querySelector('input[name="answer"]:checked');if(!chosen){alert('Please select an answer.');return;}
-    correct=Number(chosen.value)===q.answer;objectiveCorrect++;
-    if(correct){objectiveCorrect++;} else {objectiveCorrect--;}
+    correct=Number(chosen.value)===q.answer;
+    if(correct){objectiveCorrect++;}
     reveal(correct?'Correct!':'Not quite', (correct?'You selected the correct answer. Correct answer: '+q.options[q.answer]+'.':'Correct answer: '+q.options[q.answer]+'.')+' '+q.explanation,correct?'good':'bad');
   }else if(q.type==='tf'){
     const chosen=document.querySelector('input[name="answer"]:checked');if(!chosen){alert('Please select True or False.');return;}
-    correct=(chosen.value==='true')===q.answer;objectiveCorrect++;
-    if(correct){objectiveCorrect++;}else{objectiveCorrect--;}
+    correct=(chosen.value==='true')===q.answer;
+    if(correct){objectiveCorrect++;}
     reveal(correct?'Correct!':'Not quite','Correct answer: '+(q.answer?'True':'False')+'. '+q.explanation,correct?'good':'bad');
   }else{
     const value=$('written').value.trim();if(!value){alert('Please write an answer first.');return;}
     if(q.type==='blank'){
       const accepted=Array.isArray(q.answer)?q.answer:[q.answer];
       const nv=norm(value);correct=accepted.some(a=>nv===norm(a));
-      objectiveCorrect++;
-      if(correct){objectiveCorrect++;}else{objectiveCorrect--;}
+      if(correct){objectiveCorrect++;}
       reveal(correct?'Correct!':'Check the expected answer', 'Expected answer: '+q.expected+'. '+q.explanation,correct?'good':'bad');
     }else{
       manualTotal++;
